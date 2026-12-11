@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СРС Әділет Нурдаулет</title>
+<meta name="claude:search" content="Учебный сайт самостоятельной работы по VBA в Excel, оформленный как схема метро: каждая тема — станция на линии маршрута, цвет кольца показывает форму контроля. Внутри каждой станции теория, код макросов, результаты, контрольные вопросы; есть слайды, эссе и практические работы. Голубая шапка, белый фон, крупные круглые станции.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, bright and orderly like transit signage
+   IDEA a metro line map: the semester is a route, each topic is a station, ring colour = form of control
+   PICTURE the route band itself, thick line, round stations, passed segment coloured, interchange for the double-form topic
+   COLOUR sky-blue band #00afca, white ground, ink; form colours red, blue, green, amber, brown; gold for "you are here"
+   TYPE Rubik 800 for titles and station names, Rubik for text, JetBrains Mono for code
+   LAYOUT name band with legend, full-width route map, then the open station; phone: map scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1316);--ink:light-dark(#0e1116,#e9f1f3);--mut:light-dark(#4d5a60,#a0b2b9);--sky:light-dark(#00afca,#00495a);--skyink:light-dark(#03252d,#e6fbff);--line:light-dark(#0097b2,#33c8e2);--rest:light-dark(#d3dcdf,#2a383d);--gold:#ffc20e;--soft:light-dark(#f0f6f7,#122024);--rule:light-dark(#d9e3e5,#26353a);--red:#e6261f;--blue:light-dark(#0a5cff,#5d95ff);--green:light-dark(#00a05a,#2fd08a);--amber:#ffb400;--brown:light-dark(#8b5a2b,#cf9a67);--k:light-dark(#0a4fd6,#82aaff);--c:light-dark(#2b7a3b,#83d38f);--s:light-dark(#a0441a,#f2a27a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--sky);color:var(--skyink);padding-top:clamp(22px,3vw,40px);padding-bottom:clamp(20px,2.6vw,34px)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:end}
+header .sm{font-weight:600;font-size:15px;margin:0 0 6px}
+header h1{font-size:clamp(34px,5.6vw,60px);line-height:1.02;letter-spacing:-.025em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+header p{margin:0;max-width:60ch}
+.legend{list-style:none;margin:0;padding:14px 16px;background:var(--bg);color:var(--ink);border-radius:12px;display:grid;gap:6px;font-size:15px}
+.legend li{display:flex;align-items:center;gap:10px}
+.ring{width:18px;height:18px;border-radius:50%;border:5px solid var(--c);flex:none;background:var(--bg)}
+.mapband{border-bottom:1px solid var(--rule);background:var(--bg)}
+.map{overflow-x:auto;padding:6px max(4vw,16px) 10px;scrollbar-width:thin}
+#route{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(10,minmax(88px,1fr));min-width:880px;max-width:1240px}
+.st{position:relative}
+.st::after{content:"";position:absolute;top:50%;left:50%;width:100%;height:10px;margin-top:-5px;background:var(--rest);border-radius:5px}
+.st:last-child::after{display:none}
+.st.done::after{background:var(--line)}
+.st a{position:relative;z-index:1;display:grid;grid-template-rows:60px 44px 60px;justify-items:center;align-items:center;text-decoration:none;color:var(--ink)}
+.dot{grid-row:2;width:30px;height:30px;border-radius:50%;background:var(--bg);border:7px solid var(--c);transition:transform .2s}
+.st.x .dot{box-shadow:0 0 0 3px var(--bg),0 0 0 8px var(--c2)}
+.lb{grid-row:3;align-self:start;width:150px;text-align:center;font-size:14px;line-height:1.2;font-weight:600;color:var(--mut)}
+.st:nth-child(even) .lb{grid-row:1;align-self:end}
+.lb b{display:block;font-size:13px;font-weight:800;color:var(--mut)}
+.st a:hover .dot{transform:scale(1.15)}
+.st a:hover .lb{color:var(--ink)}
+.st.on .dot{background:var(--gold);transform:scale(1.3)}
+.st.on .lb{color:var(--ink);font-weight:800}
+a:focus-visible,button:focus-visible,.deck:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+main{padding-top:clamp(26px,3.4vw,48px);padding-bottom:56px}
+.sthead{display:flex;align-items:center;gap:12px;font-weight:600;color:var(--mut);margin:0 0 10px;font-size:15px}
+.badge{width:40px;height:40px;border-radius:50%;border:6px solid var(--c);display:grid;place-items:center;font-weight:800;color:var(--ink);font-size:15px;flex:none}
+h2{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h3{font-size:23px;line-height:1.2;margin:36px 0 10px;font-weight:800}
+h4{font-size:18px;margin:22px 0 6px;font-weight:600}
+p,li{max-width:72ch}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.pill{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--c);border-radius:999px;padding:3px 14px 3px 8px;font-weight:600;font-size:14px}
+.pill::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.goal{background:var(--soft);border-radius:12px;padding:16px 18px;border-left:8px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.panel{background:var(--soft);border-radius:12px;padding:16px 18px}
+.panel h4{margin-top:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+thead th{border-bottom:2px solid var(--ink);font-weight:800}
+.n{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.g5{background:light-dark(#c6efce,#1d4a2a)}
+td.g2{background:light-dark(#ffc7ce,#5a1f26)}
+.code{margin:14px 0 18px;border-radius:12px;background:var(--soft);overflow:hidden}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 14px;font-size:13px;font-weight:600;color:var(--mut);border-bottom:1px solid var(--rule)}
+button{font:600 15px Rubik,sans-serif;min-height:42px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}
+.ch button{min-height:34px;font-size:13px;border-width:1.5px}
+pre{margin:0;padding:14px 16px;overflow-x:auto;font:14px/1.55 "JetBrains Mono",Consolas,monospace;tab-size:4}
+.k{color:var(--k)}
+.c{color:var(--c);font-style:italic}
+.s{color:var(--s)}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:var(--soft);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+.deck{margin:6px 0 10px}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;border:2px solid var(--ink)}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;min-height:clamp(300px,34vw,400px);display:flex;flex-direction:column}
+.slide .sb{background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:10px;padding:8px 14px;font-weight:600;font-size:14px}
+.slide .sb i{width:24px;height:24px;border-radius:50%;border:5px solid var(--red);background:var(--bg);flex:none}
+.slide .sc{padding:clamp(18px,3.2vw,40px);flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.slide h4{font-size:clamp(22px,3vw,32px);line-height:1.1;margin:0 0 4px;font-weight:800}
+.slide ul{margin:0;padding-left:22px}
+.slide li{margin:4px 0}
+.slide .big{font-size:clamp(30px,4.6vw,50px);line-height:1.02;font-weight:800;letter-spacing:-.02em;margin:0}
+.fold{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fold div{border:2px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:15px}
+.fold b{display:block}
+.dctl{display:flex;align-items:center;gap:10px;margin-top:10px}
+.dctl .cnt{margin-right:auto;font-weight:600;color:var(--mut)}
+.nest{border:3px solid var(--line);border-radius:14px;padding:12px 14px}
+.nest .nest{border-color:var(--amber);margin-top:10px}
+.nest .nest .nest{border-color:var(--red)}
+.nest b{display:block}
+.nest span{font-size:14px;color:var(--mut)}
+.ticket{display:grid;grid-template-columns:120px minmax(0,1fr);border-radius:16px;overflow:hidden;border:2px solid var(--ink)}
+.stub{background:var(--sky);color:var(--skyink);padding:16px 12px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;border-right:3px dashed var(--ink);font-weight:800}
+.stub .dot{width:44px;height:44px;border-width:9px;--c:var(--gold)}
+.tbody{padding:16px 18px}
+.tbody dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 14px;margin:0;font-size:15px}
+.tbody dt{color:var(--mut)}
+.tbody dd{margin:0;font-weight:600}
+.essay{max-width:70ch;font-size:17px}
+.essay p{margin:0 0 13px}
+.q li{margin:5px 0}
+.nav2{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch;margin-top:44px}
+.next{flex:1 1 320px;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 18px;text-decoration:none;min-height:64px}
+.next small{display:block;font-size:13px;opacity:.75}
+.next strong{font-size:20px;line-height:1.15}
+.next .ring{width:26px;height:26px;border-width:6px;background:var(--ink)}
+.prev{display:flex;align-items:center;padding:0 18px;border:2px solid var(--ink);border-radius:14px;text-decoration:none;color:var(--ink);font-weight:600;min-height:64px}
+footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px;padding-top:18px;padding-bottom:28px}
+@media(max-width:900px){.hgrid,.split{grid-template-columns:minmax(0,1fr)}.fold{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.ticket{grid-template-columns:minmax(0,1fr)}.stub{flex-direction:row;border-right:0;border-bottom:3px dashed var(--ink)}.legend{grid-template-columns:repeat(2,minmax(0,1fr));font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap hgrid">
+<div>
+<p class="sm">Маршрут самостоятельной работы · 2026–2027 учебный год</p>
+<h1>Әділет Нурдаулет Әділетұлы</h1>
+<p>ПМ 01 «Проектирование программного обеспечения». Группа 2 ПВТ 25-2, Жамбылский политехнический высший колледж.</p>
+</div>
+<ul class="legend" aria-label="Цвет станции — форма контроля">
+<li><span class="ring" style="--c:var(--red)"></span>Слайд</li>
+<li><span class="ring" style="--c:var(--blue)"></span>Работа в программе VBA</li>
+<li><span class="ring" style="--c:var(--green)"></span>СРС</li>
+<li><span class="ring" style="--c:var(--amber)"></span>Эссе</li>
+<li><span class="ring" style="--c:var(--brown)"></span>Работа на ПК</li>
+</ul>
+</div>
+</header>
+<div class="mapband"><nav class="map" id="map" aria-label="Станции маршрута"><ol id="route"></ol></nav></div>
+
+<main class="band"><div class="wrap">
+
+<!-- ============ СТАРТ ============ -->
+<section class="tab" id="home" data-short="Старт" data-c="var(--gold)">
+<div class="sthead"><span class="badge" style="--c:var(--gold)">0</span>Станция «Старт»</div>
+<h2>Самостоятельная работа студента</h2>
+<div class="split">
+<div>
+<p>Маршрут состоит из девяти станций — по одной на каждую тему СРС. Цвет кольца станции показывает форму контроля, станция с двойным кольцом — пересадочная: у темы две формы. Выберите станцию на схеме или идите по порядку кнопкой «Следующая станция».</p>
+<div class="scroll"><table>
+<thead><tr><th class="n">№</th><th>Тема</th><th>Форма контроля</th></tr></thead>
+<tr><td class="n">1</td><td><a href="#t1">Структура проекта VBA</a></td><td>Слайд; работа в программе VBA</td></tr>
+<tr><td class="n">2</td><td><a href="#t2">Абсолютная и относительная адресация ячеек при выполнении макросов</a></td><td>Работа в программе VBA</td></tr>
+<tr><td class="n">3</td><td><a href="#t3">Управление выполнением и досрочное завершение циклов в VBA</a></td><td>СРС</td></tr>
+<tr><td class="n">4</td><td><a href="#t4">Разработка алгоритмов решения задач с повторяющимися действиями</a></td><td>Эссе</td></tr>
+<tr><td class="n">5</td><td><a href="#t5">Оператор присваивания и работа с выражениями в VBA</a></td><td>Работа на ПК</td></tr>
+<tr><td class="n">6</td><td><a href="#t6">Организация хранения и обработки данных средствами VBA</a></td><td>Работа на ПК</td></tr>
+<tr><td class="n">7</td><td><a href="#t7">Автоматизация сортировки, фильтрации и формирования отчётов</a></td><td>Работа на ПК</td></tr>
+<tr><td class="n">8</td><td><a href="#t8">Время жизни и область действия переменных в VBA</a></td><td>Работа на ПК</td></tr>
+<tr><td class="n">9</td><td><a href="#t9">Постановка цели для автоматизации отчёта</a></td><td>Работа на ПК</td></tr>
+</table></div>
+</div>
+<div class="ticket">
+<div class="stub"><span>СРС</span><span class="dot"></span><span>2026<br>2027</span></div>
+<div class="tbody">
+<dl>
+<dt>Студент</dt><dd>Әділет Нурдаулет Әділетұлы</dd>
+<dt>Группа</dt><dd>2 ПВТ 25-2, 2 курс</dd>
+<dt>Специальность</dt><dd>06130100 «Программное обеспечение»</dd>
+<dt>Квалификация</dt><dd>4S06130103 «Разработчик программного обеспечения»</dd>
+<dt>Модуль</dt><dd>ПМ 01 Проектирование программного обеспечения</dd>
+<dt>РО 1.4</dt><dd>Постановка цели и задачи, требования к ПО</dd>
+<dt>Преподаватель</dt><dd>Иманалиева А.С.</dd>
+<dt>Колледж</dt><dd>ГККП «Жамбылский политехнический высший колледж»</dd>
+</dl>
+</div>
+</div>
+</div>
+<h3>Сквозной пример: лист «Журнал»</h3>
+<p>Макросы на всех станциях работают с журналом успеваемости. Итог = 0,6 × текущий балл + 0,4 × экзамен, округление до десятых. Оценка: 90–100 — «5», 75–89 — «4», 50–74 — «3», ниже 50 — «2». Студенты и баллы учебные.</p>
+<div class="scroll"><table>
+<thead><tr><th>A: ФИО</th><th class="n">B: Текущий</th><th class="n">C: Экзамен</th><th class="n">D: Итог</th><th class="n">E: Оценка</th></tr></thead>
+<tr><td>Аскаров Ерлан</td><td class="n">92</td><td class="n">88</td><td class="n">90,4</td><td class="n g5">5</td></tr>
+<tr><td>Жумабаев Арман</td><td class="n">78</td><td class="n">70</td><td class="n">74,8</td><td class="n">3</td></tr>
+<tr><td>Ким Виктория</td><td class="n">65</td><td class="n">80</td><td class="n">71,0</td><td class="n">3</td></tr>
+<tr><td>Литвинов Павел</td><td class="n">45</td><td class="n">40</td><td class="n">43,0</td><td class="n g2">2</td></tr>
+<tr><td>Сейткали Мадина</td><td class="n">85</td><td class="n">92</td><td class="n">87,8</td><td class="n">4</td></tr>
+</table></div>
+<h3>Источники</h3>
+<ol>
+<li>Уокенбах Дж. Excel 2019: профессиональное программирование на VBA. — М.: Диалектика.</li>
+<li>Слепцова Л.Д. Программирование на VBA в Microsoft Office 2010. — М.: Диалектика.</li>
+<li>Гарнаев А.Ю. Самоучитель VBA. — СПб.: БХВ-Петербург.</li>
+<li>Microsoft Learn. Справочник по VBA для Office: <a href="https://learn.microsoft.com/ru-ru/office/vba/api/overview/">learn.microsoft.com/ru-ru/office/vba/api/overview</a></li>
+</ol>
+</section>
+
+<!-- ============ СТАНЦИЯ 1 ============ -->
+<section class="tab" id="t1" data-short="Структура проекта" data-c="var(--red)" data-c2="var(--blue)" hidden>
+<div class="sthead"><span class="badge" style="--c:var(--red)">1</span>Станция 1 из 9 · пересадочная</div>
+<h2>Структура проекта VBA</h2>
+<div class="pills"><span class="pill" style="--c:var(--red)">Слайд</span><span class="pill" style="--c:var(--blue)">Работа в программе VBA</span></div>
+<h3>Слайды</h3>
+<div class="deck" tabindex="0" aria-label="Слайды, листайте стрелками">
+<div class="track">
+<div class="slide"><div class="sb"><i></i>Слайд 1</div><div class="sc"><p class="big">Структура проекта VBA</p><p>Әділет Нурдаулет, 2 ПВТ 25-2</p></div></div>
+<div class="slide"><div class="sb"><i></i>Слайд 2 · Проект — контейнер кода</div><div class="sc"><h4>Что видно в Project Explorer</h4><ul><li>Окно открывается клавишами <code>Ctrl + R</code> в редакторе (<code>Alt + F11</code>).</li><li>Здесь показаны проекты всех открытых книг и надстроек, в том числе личной книги макросов PERSONAL.XLSB.</li><li>Проект хранится внутри файла книги — поэтому формат .xlsm, а не .xlsx.</li></ul></div></div>
+<div class="slide"><div class="sb"><i></i>Слайд 3 · Четыре папки проекта</div><div class="sc"><div class="fold"><div><b>Microsoft Excel Objects</b>ЭтаКнига и модули листов — события</div><div><b>Forms</b>пользовательские окна UserForm</div><div><b>Modules</b>общие процедуры и функции</div><div><b>Class Modules</b>свои объекты: свойства и методы</div></div></div></div>
+<div class="slide"><div class="sb"><i></i>Слайд 4 · Что внутри модуля</div><div class="sc"><h4>Две части любого модуля</h4><ul><li><b>Раздел объявлений</b> — до первой процедуры: <code>Option Explicit</code>, переменные модуля, константы, типы <code>Type</code>.</li><li><b>Процедуры</b> — <code>Sub</code> (действие), <code>Function</code> (возвращает значение), <code>Property</code> (свойство класса).</li></ul></div></div>
+<div class="slide"><div class="sb"><i></i>Слайд 5 · Правила хорошей структуры</div><div class="sc"><ul><li>Один модуль — одна задача: ввод, расчёт, отчёт.</li><li>Префиксы в именах: <code>mod</code>, <code>frm</code>, <code>cls</code>.</li><li><code>Option Explicit</code> в каждом модуле.</li><li><code>Private</code> для служебных процедур, чтобы их не было в списке макросов.</li></ul></div></div>
+<div class="slide"><div class="sb"><i></i>Слайд 6 · Итог</div><div class="sc"><h4>Проект «Журнал.xlsm»</h4><ul><li><code>modGrades</code> — запуск формы и запись в журнал;</li><li><code>frmInput</code> — окно ввода студента и балла;</li><li><code>clsStudent</code> — объект «студент», который сам проверяет балл и считает оценку.</li></ul><p class="big" style="font-size:clamp(20px,2.6vw,28px)">Структура — это ответ на вопрос «где искать нужный код».</p></div></div>
+</div>
+<div class="dctl"><span class="cnt">1 / 6</span><button class="pv" type="button">← Назад</button><button class="nx" type="button">Вперёд →</button></div>
+</div>
+
+<h3>Работа в программе VBA</h3>
+<div class="goal"><b>Задание:</b> построить проект «Журнал.xlsm» из стандартного модуля, формы и модуля класса так, чтобы проверка балла и расчёт оценки жили в одном месте — в классе.</div>
+<div class="split">
+<div>
+<h4>Порядок работы</h4>
+<ol>
+<li>Insert → Class Module, в окне Properties (<code>F4</code>) задать <code>(Name) = clsStudent</code>.</li>
+<li>Insert → UserForm, имя <code>frmInput</code>; положить два TextBox (<code>txtName</code>, <code>txtScore</code>) и CommandButton <code>btnAdd</code>.</li>
+<li>Insert → Module, имя <code>modGrades</code>.</li>
+<li>Вставить код в каждый компонент, запустить <code>ShowInputForm</code>.</li>
+</ol>
+</div>
+<div class="panel">
+<h4>Файлы при экспорте</h4>
+<div class="scroll"><table>
+<thead><tr><th>Компонент</th><th>Файл</th></tr></thead>
+<tr><td>Стандартный модуль</td><td><code>.bas</code></td></tr>
+<tr><td>Модуль класса</td><td><code>.cls</code></td></tr>
+<tr><td>Форма</td><td><code>.frm</code> + <code>.frx</code></td></tr>
+</table></div>
+</div>
+</div>
+<pre class="vba" data-f="clsStudent (модуль класса)">Option Explicit
+Private pName As String
+Private pScore As Double
+
+Public Property Get Name() As String
+    Name = pName
+End Property
+
+Public Property Let Name(ByVal v As String)
+    pName = Trim(v)
+End Property
+
+Public Property Get Score() As Double
+    Score = pScore
+End Property
+
+Public Property Let Score(ByVal v As Double)
+    If v &lt; 0 Or v &gt; 100 Then Err.Raise vbObjectError + 1, , "Балл должен быть от 0 до 100"
+    pScore = v
+End Property
+
+Public Property Get Grade() As Integer
+    Select Case pScore
+        Case Is &gt;= 90: Grade = 5
+        Case Is &gt;= 75: Grade = 4
+        Case Is &gt;= 50: Grade = 3
+        Case Else: Grade = 2
+    End Select
+End Property</pre>
+<pre class="vba" data-f="frmInput (код формы)">Private Sub btnAdd_Click()
+    Dim st As New clsStudent
+    On Error GoTo Bad
+    st.Name = txtName.Text
+    st.Score = CDbl(txtScore.Text)       ' класс сам проверит диапазон
+    AddToJournal st
+    Unload Me
+    Exit Sub
+Bad:
+    MsgBox Err.Description, vbExclamation
+End Sub</pre>
+<pre class="vba" data-f="modGrades (стандартный модуль)">Option Explicit
+
+Public Sub ShowInputForm()
+    frmInput.Show
+End Sub
+
+Public Sub AddToJournal(ByVal st As clsStudent)
+    Dim r As Long
+    With Worksheets("Журнал")
+        r = .Cells(.Rows.Count, "A").End(xlUp).Row + 1
+        .Cells(r, "A").Value = st.Name
+        .Cells(r, "D").Value = st.Score
+        .Cells(r, "E").Value = st.Grade
+    End With
+End Sub</pre>
+<h4>Проверка</h4>
+<div class="scroll"><table>
+<thead><tr><th>Ввод в форму</th><th>Что произошло</th></tr></thead>
+<tr><td>«Омаров Д.», 82</td><td>в журнал добавлена строка: Омаров Д. — 82 — 4</td></tr>
+<tr><td>«Омаров Д.», 105</td><td>сообщение «Балл должен быть от 0 до 100», строка не добавлена</td></tr>
+<tr><td>«Омаров Д.», «восемь»</td><td>сообщение «Type mismatch», форма осталась открытой</td></tr>
+</table></div>
+<h3>Вывод</h3>
+<p>Проект VBA — это набор компонентов с разной ролью. Когда интерфейс находится в форме, правила — в классе, а работа с листом — в стандартном модуле, каждую часть можно менять отдельно: например, сменить шкалу оценок, не трогая форму.</p>
+<h3>Контрольные вопросы</h3>
+<ol class="q"><li>Какие четыре группы компонентов бывают в проекте VBA?</li><li>Что входит в раздел объявлений модуля?</li><li>Чем <code>Property Let</code> отличается от <code>Property Get</code>?</li><li>Зачем экспортировать модули в файлы?</li></ol>
+</section>
+
+<!-- ============ СТАНЦИЯ 2 ============ -->
+<section class="tab" id="t2" data-short="Адресация" data-c="var(--blue)" hidden>
+<div class="sthead"><span class="badge" style="--c:var(--blue)">2</span>Станция 2 из 9</div>
+<h2>Абсолютная и относительная адресация ячеек при выполнении макросов</h2>
+<div class="pills"><span class="pill" style="--c:var(--blue)">Работа в программе VBA</span></div>
+<div class="goal"><b>Цель:</b> научиться определять, к какой ячейке обратится макрос, и выбирать между фиксированным адресом и адресом «от текущей позиции».</div>
+<h3>Теория</h3>
+<p><b>Абсолютный адрес</b> всегда указывает на одну и ту же ячейку листа. <b>Относительный</b> задаётся смещением от другой ячейки — обычно от активной. Макрорекордер по умолчанию пишет абсолютные адреса; кнопка «Относительные ссылки» на вкладке «Разработчик» переключает его на смещения.</p>
+<h4>Куда указывает выражение, если активна ячейка B3</h4>
+<div class="scroll"><table>
+<thead><tr><th>Выражение VBA</th><th>Ячейка</th><th>Тип</th></tr></thead>
+<tr><td><code>Range("D2")</code></td><td>D2</td><td>абсолютный</td></tr>
+<tr><td><code>Cells(2, 4)</code></td><td>D2</td><td>абсолютный, номерами</td></tr>
+<tr><td><code>ActiveCell.Offset(1, 2)</code></td><td>D4</td><td>относительный</td></tr>
+<tr><td><code>ActiveCell.Offset(-1, 0)</code></td><td>B2</td><td>относительный</td></tr>
+<tr><td><code>ActiveCell.Cells(2, 3)</code></td><td>D4</td><td>относительный: B3 считается ячейкой (1, 1)</td></tr>
+<tr><td><code>Range("B3").Range("B2")</code></td><td>C4</td><td>относительный: «B2» внутри B3 — сдвиг на 1 строку и 1 столбец</td></tr>
+</table></div>
+
+<h3>Упражнение 1. Макрос «отметить строку студента»</h3>
+<p>Курсор стоит в столбце D (итог) строки студента. Нужно закрасить его строку A:F и перейти к итогу следующего студента. Макрос записан дважды, при курсоре в D5.</p>
+<pre class="vba" data-f="Module1 — абсолютный режим">Sub MarkRow_Abs()
+    Range("A5:F5").Select
+    With Selection.Interior
+        .Color = RGB(255, 235, 156)
+    End With
+    Range("D6").Select
+End Sub</pre>
+<pre class="vba" data-f="Module1 — относительный режим">Sub MarkRow_Rel()
+    ActiveCell.Offset(0, -3).Range("A1:F1").Select
+    With Selection.Interior
+        .Color = RGB(255, 235, 156)
+    End With
+    ActiveCell.Offset(1, 3).Range("A1").Select
+End Sub</pre>
+<div class="scroll"><table>
+<thead><tr><th>Повторный запуск</th><th>MarkRow_Abs</th><th>MarkRow_Rel</th></tr></thead>
+<tr><td>курсор в D2</td><td>снова красит строку 5</td><td>красит строку 2, курсор → D3</td></tr>
+<tr><td>ещё раз</td><td>снова строку 5</td><td>красит строку 3, курсор → D4</td></tr>
+</table></div>
+<p>После <code>Select</code> диапазона A:F активной становится его первая ячейка (столбец A), поэтому для возврата в столбец D следующей строки нужен сдвиг <code>Offset(1, 3)</code>. Относительный макрос можно назначить сочетанию клавиш и «шагать» по журналу.</p>
+
+<h3>Упражнение 2. Формулы с весами и проходным баллом</h3>
+<p>Веса и проходной балл вынесены в ячейки H1:H3, чтобы их можно было менять без правки кода. В формуле итога баллы студента — относительные ссылки, веса — абсолютные.</p>
+<pre class="vba" data-f="Module2">Sub FillTotals()
+    Dim last As Long
+    last = Cells(Rows.Count, "A").End(xlUp).Row
+    Range("G1:G3").Value = Application.Transpose(Array("Вес текущего", "Вес экзамена", "Проходной"))
+    Range("H1:H3").Value = Application.Transpose(Array(0.6, 0.4, 50))
+    Range("D2:D" &amp; last).Formula = "=ROUND(B2*$H$1+C2*$H$2,1)"
+    Range("F1").Value = "Статус"
+    Range("F2:F" &amp; last).Formula = "=IF(D2&gt;=$H$3,""сдал"",""не сдал"")"
+End Sub</pre>
+<div class="scroll"><table>
+<thead><tr><th>Ячейка</th><th>Формула после записи в диапазон</th><th class="n">Значение</th></tr></thead>
+<tr><td>D2</td><td><code>=ROUND(B2*$H$1+C2*$H$2,1)</code></td><td class="n">90,4</td></tr>
+<tr><td>D3</td><td><code>=ROUND(B3*$H$1+C3*$H$2,1)</code></td><td class="n">74,8</td></tr>
+<tr><td>D5</td><td><code>=ROUND(B5*$H$1+C5*$H$2,1)</code></td><td class="n">43,0</td></tr>
+<tr><td>F5</td><td><code>=IF(D5&gt;=$H$3,"сдал","не сдал")</code></td><td class="n">не сдал</td></tr>
+</table></div>
+<p>Когда формула записывается сразу в диапазон, Excel сам сдвигает относительные ссылки для каждой строки (B2 → B3 → B4), а ссылки со знаком <code>$</code> оставляет на месте. В свойстве <code>Formula</code> функции пишутся по-английски (<code>ROUND</code>, <code>IF</code>), а кавычки внутри строки удваиваются.</p>
+<h3>Вывод</h3>
+<p>Абсолютные адреса подходят для «постоянных» ячеек — настроек, заголовков, итогов. Относительные — для действий, которые повторяются в каждой строке или от положения курсора. В формулах это различие задаётся знаком <code>$</code>, в коде VBA — выбором между <code>Range</code>/<code>Cells</code> и <code>Offset</code>.</p>
+<h3>Контрольные вопросы</h3>
+<ol class="q"><li>Какую ячейку вернёт <code>ActiveCell.Offset(2, -1)</code>, если активна C5?</li><li>Почему после записи в относительном режиме появляется <code>.Range("A1")</code>?</li><li>Зачем веса итога вынесены в ячейки H1:H2?</li><li>Как записать кавычки внутри формулы в строке VBA?</li></ol>
+</section>
+
+<!-- ============ СТАНЦИЯ 3 ============ -->
+<section class="tab" id="t3" data-short="Циклы" data-c="var(--green)" hidden>
+<div class="sthead"><span class="badge" style="--c:var(--green)">3</span>Станция 3 из 9</div>
+<h2>Управление выполнением и досрочное завершение циклов в VBA</h2>
+<div class="pills"><span class="pill" style="--c:var(--green)">СРС</span></div>
+<div class="goal"><b>Цель:</b> научиться управлять ходом цикла — начинать, пропускать шаг и завершать досрочно — на задачах обработки журнала успеваемости.</div>
+<h3>Три вопроса к любому циклу</h3>
+<div class="fold" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div><b>Что повторяем?</b>тело цикла: действие над одной строкой</div>
+<div><b>Сколько раз?</b>счётчик (For) или условие (Do)</div>
+<div><b>Когда остановиться?</b>конец данных, находка, ошибка, лимит</div>
+</div>
+<h3>Конструкции и выход из них</h3>
+<div class="scroll"><table>
+<thead><tr><th>Конструкция</th><th>Проверка условия</th><th>Досрочный выход</th></tr></thead>
+<tr><td><code>For … Next</code></td><td>счётчик сравнивается с конечным значением перед каждым шагом</td><td><code>Exit For</code></td></tr>
+<tr><td><code>For Each … Next</code></td><td>пока в наборе есть элементы</td><td><code>Exit For</code></td></tr>
+<tr><td><code>Do While / Until … Loop</code></td><td>в начале: тело может не выполниться ни разу</td><td><code>Exit Do</code></td></tr>
+<tr><td><code>Do … Loop While / Until</code></td><td>в конце: тело выполнится минимум один раз</td><td><code>Exit Do</code></td></tr>
+<tr><td><code>While … Wend</code></td><td>в начале</td><td>нет — поэтому вместо него используют <code>Do While</code></td></tr>
+</table></div>
+<div class="split">
+<div>
+<h4>Что полезно знать</h4>
+<ul>
+<li>Если цикл <code>For</code> дошёл до конца, счётчик равен <b>конечному значению + шаг</b>. По этому признаку после цикла можно понять, был ли досрочный выход, — без отдельного флага.</li>
+<li>В VBA <b>нет оператора Continue</b>. Чтобы пропустить шаг, тело оборачивают в <code>If</code>.</li>
+<li><code>Exit For</code> во вложенном цикле завершает только внутренний цикл.</li>
+<li>Изменять счётчик <code>For</code> внутри тела нельзя: поведение становится непредсказуемым.</li>
+</ul>
+</div>
+<div class="panel">
+<h4>Остановить зависший макрос</h4>
+<p style="margin:0">Нажать <code>Esc</code> или <code>Ctrl + Break</code>, в окне выбрать «Debug» — строка, на которой остановился цикл, подсветится жёлтым. Для долгих циклов внутрь добавляют <code>DoEvents</code>.</p>
+</div>
+</div>
+
+<h3>Задача 1. Первый должник — Exit For без флага</h3>
+<pre class="vba" data-f="modLoops">Sub FirstFailing()
+    Dim r As Long, last As Long
+    last = Cells(Rows.Count, "A").End(xlUp).Row
+    For r = 2 To last
+        If Cells(r, "D").Value &lt; 50 Then Exit For
+    Next r
+    If r &gt; last Then                       ' цикл дошёл до конца: r = last + 1
+        MsgBox "Задолженностей нет"
+    Else
+        MsgBox "Первый должник: " &amp; Cells(r, "A").Value &amp; " (строка " &amp; r &amp; ")"
+    End If
+End Sub</pre>
+<p>Результат: «Первый должник: Литвинов Павел (строка 5)». Строка 6 уже не проверялась.</p>
+
+<h3>Задача 2. Ввод балла с тремя попытками</h3>
+<pre class="vba" data-f="modLoops — Do … Loop Until + Exit Function">Function AskScore(ByVal who As String) As Variant
+    Dim s As String, tries As Integer
+    AskScore = Empty
+    Do
+        tries = tries + 1
+        s = InputBox("Балл за экзамен для " &amp; who &amp; " (0–100):", "Попытка " &amp; tries)
+        If s = "" Then Exit Function           ' «Отмена» — выходим, результат Empty
+        If IsNumeric(s) Then
+            If CDbl(s) &gt;= 0 And CDbl(s) &lt;= 100 Then
+                AskScore = CDbl(s)
+                Exit Function                  ' правильный ввод — выходим
+            End If
+        End If
+        MsgBox "Неверный балл. Осталось попыток: " &amp; 3 - tries
+    Loop Until tries &gt;= 3
+End Function
+
+Sub FillExam()
+    Dim r As Long, v As Variant
+    For r = 2 To Cells(Rows.Count, "A").End(xlUp).Row
+        If IsEmpty(Cells(r, "C")) Then
+            v = AskScore(Cells(r, "A").Value)
+            If IsEmpty(v) Then Exit For        ' преподаватель прервал ввод
+            Cells(r, "C").Value = v
+        End If
+    Next r
+End Sub</pre>
+
+<h3>Задача 3. Пропуск шага вместо Continue</h3>
+<pre class="vba" data-f="modLoops — пропуск пустых">Sub AverageExam()
+    Dim r As Long, total As Double, cnt As Long
+    r = 2
+    Do While Cells(r, "A").Value &lt;&gt; ""
+        If Not IsEmpty(Cells(r, "C")) And IsNumeric(Cells(r, "C").Value) Then
+            total = total + Cells(r, "C").Value  ' пустые и текстовые пропускаем
+            cnt = cnt + 1
+        End If
+        r = r + 1
+    Loop
+    If cnt = 0 Then
+        MsgBox "Нет оценок за экзамен"
+    Else
+        MsgBox "Средний балл за экзамен: " &amp; Format(total / cnt, "0.0")
+    End If
+End Sub</pre>
+<p>На учебных данных: (88 + 70 + 80 + 40 + 92) / 5 = 74,0.</p>
+<h3>Вывод</h3>
+<p>Досрочное завершение — нормальная часть алгоритма, а не исключение. В VBA для этого есть <code>Exit For</code>, <code>Exit Do</code>, <code>Exit Function</code> и <code>Exit Sub</code>; пропуск шага делается условием, а факт досрочного выхода из <code>For</code> можно определить по значению счётчика.</p>
+<h3>Контрольные вопросы</h3>
+<ol class="q"><li>Почему у <code>While … Wend</code> нет досрочного выхода и что использовать вместо него?</li><li>Чему равен счётчик после нормального завершения <code>For r = 2 To 6</code>?</li><li>Как пропустить шаг цикла в VBA?</li><li>Что вернёт <code>AskScore</code>, если трижды ввести неверный балл?</li></ol>
+</section>
+
+<!-- ============ СТАНЦИЯ 4 ============ -->
+<section class="tab" id="t4" data-short="Эссе" data-c="var(--amber)" hidden>
+<div class="sthead"><span class="badge" style="--c:var(--amber)">4</span>Станция 4 из 9</div>
+<h2>Разработка алгоритмов решения задач с повторяющимися действиями</h2>
+<div class="pills"><span class="pill" style="--c:var(--amber)">Эссе</span></div>
+<article class="essay">
+<h3 style="margin-top:0">Повторение — основа алгоритма</h3>
+<p style="color:var(--mut)">Эссе Әділета Нурдаулета, группа 2 ПВТ 25-2</p>
+<p>Представим преподавателя, который после экзамена проверяет двадцать пять работ. Для каждой он делает одно и то же: читает ответы, ставит баллы, считает итог, переводит его в оценку и записывает в ведомость. Двадцать пять раз одна и та же последовательность — это и есть алгоритм с повторяющимися действиями, только выполняет его человек.</p>
+<p>Если перенести эту работу в Excel, становится видно, чем компьютер отличается от человека. Человеку тяжело повторять: к двадцатой работе он устаёт, и вероятность ошибки растёт. Компьютеру повторять легко, но он не понимает, что именно повторять. Ему нужно точное описание: с какой строки начать, какие ячейки взять, по какой формуле считать, когда остановиться. Поэтому главная работа программиста — не напечатать код цикла, а точно сформулировать повторяющееся действие.</p>
+<p>Повторения бывают трёх видов. Первый — заранее известное число раз: в группе двадцать пять студентов, значит, двадцать пять повторений. Для этого подходит цикл For. Второй — повторение по условию: вводить баллы, пока преподаватель не оставит поле пустым. Число повторений заранее неизвестно, и нужен цикл Do с условием. Третий — повторение для каждого элемента набора: для каждого листа книги, для каждой ячейки выделенного диапазона. Для этого в VBA есть For Each.</p>
+<p>Ошибки в таких алгоритмах почти всегда одни и те же. Ошибка на единицу: цикл начинается с первой строки, где заголовок, или заканчивается на строку раньше. Бесконечный цикл: забыли увеличить номер строки, и программа без конца проверяет одного и того же студента. Неверный начальный итог: переменную суммы не обнулили, и средний балл группы получился больше ста. Каждую из этих ошибок легко найти, если пройти цикл по шагам клавишей F8 и посмотреть значения переменных.</p>
+<p>Важно и то, что повторяющееся действие должно подходить для всех элементов. Если для части студентов правило другое — например, кто-то не явился на экзамен, — это нужно предусмотреть условием внутри цикла, а не исправлять вручную после. Тогда алгоритм остаётся полным и не требует доработки руками.</p>
+<p>Для будущего разработчика умение строить такие алгоритмы связано с постановкой задачи. Прежде чем писать цикл, нужно ответить на вопросы: что повторяется, сколько раз, когда остановиться и что делать с исключениями. Ответы на них — уже половина требований к программе. Я убедился, что хорошо поставленная задача превращается в код почти сама, а плохо поставленную не спасает даже самый аккуратный цикл.</p>
+</article>
+<h3>Три вида повторения из эссе</h3>
+<div class="scroll"><table>
+<thead><tr><th>Вид</th><th>Пример из журнала</th><th>Цикл VBA</th></tr></thead>
+<tr><td>Известное число раз</td><td>посчитать итог для 25 студентов</td><td><code>For r = 2 To 26</code></td></tr>
+<tr><td>По условию</td><td>вводить баллы, пока поле не пустое</td><td><code>Do … Loop Until s = ""</code></td></tr>
+<tr><td>Для каждого элемента</td><td>оформить каждый лист книги</td><td><code>For Each ws In Worksheets</code></td></tr>
+</table></div>
+</section>
+
+<!-- ============ СТАНЦИЯ 5 ============ -->
+<section class="tab" id="t5" data-short="Присваивание" data-c="var(--brown)" hidden>
+<div class="sthead"><span class="badge" style="--c:var(--brown)">5</span>Станция 5 из 9</div>
+<h2>Оператор присваивания и работа с выражениями в VBA</h2>
+<div class="pills"><span class="pill" style="--c:var(--brown)">Работа на ПК</span></div>
+<div class="goal"><b>Цель работы:</b> рассчитать итоговый балл и оценку каждого студента, используя арифметические, логические и строковые выражения, и изучить особенности присваивания в VBA.</div>
+<h3>Теория</h3>
+<div class="split">
+<div>
+<p>Оператор присваивания имеет вид <code>переменная = выражение</code>. Слева может стоять переменная, элемент массива или свойство объекта (<code>Cells(r, 4).Value</code>), справа — любое выражение, которое даёт значение подходящего типа. Для объектов нужен <code>Set</code>.</p>
+<p>Выражение строится из операндов (числа, строки, переменные, вызовы функций) и операторов. VBA вычисляет его по приоритету: сначала скобки и функции, затем возведение в степень, умножение и деление, сложение и вычитание, склейка строк, сравнения и в конце логические операции.</p>
+<p>Константы (<code>Const W_EXAM As Double = 0.4</code>) — это имена для значений, которые нельзя изменить присваиванием. Они делают формулы в коде понятными.</p>
+</div>
+<div class="panel">
+<h4>Ловушки присваивания</h4>
+<div class="scroll"><table>
+<thead><tr><th>Код</th><th>Что происходит</th></tr></thead>
+<tr><td><code>a = b = 0</code></td><td>не обнуляет обе: <code>a</code> получает результат сравнения <code>b = 0</code></td></tr>
+<tr><td><code>x += 1</code></td><td>ошибка: в VBA нет <code>+=</code> и <code>++</code>, пишут <code>x = x + 1</code></td></tr>
+<tr><td><code>n = 200 * 200</code></td><td>ошибка Overflow: оба числа Integer, результат больше 32 767</td></tr>
+<tr><td><code>t = True + 1</code></td><td>0, потому что True в VBA равно −1</td></tr>
+</table></div>
+</div>
+</div>
+<h3>Практика: итог и оценка</h3>
+<pre class="vba" data-f="modCalc">Option Explicit
+
+Sub CalcTotals()
+    Const W_CUR As Double = 0.6, W_EXAM As Double = 0.4
+    Dim r As Long, cur As Double, exam As Double, total As Double
+    Dim passed As Long, best As String, bestScore As Double
+
+    r = 2
+    Do While Cells(r, "A").Value &lt;&gt; ""
+        cur = Cells(r, "B").Value
+        exam = Cells(r, "C").Value
+        total = Round(cur * W_CUR + exam * W_EXAM, 1)                ' арифметическое
+        Cells(r, "D").Value = total
+        Cells(r, "E").Value = IIf(total &gt;= 90, 5, IIf(total &gt;= 75, 4, IIf(total &gt;= 50, 3, 2)))
+        passed = passed - (total &gt;= 50)                              ' True = -1, минус на минус даёт +1
+        If total &gt; bestScore Then
+            bestScore = total
+            best = Cells(r, "A").Value
+        End If
+        r = r + 1
+    Loop
+    MsgBox "Сдали: " &amp; passed &amp; " из " &amp; (r - 2) &amp; vbCrLf &amp; _
+           "Лучший итог: " &amp; best &amp; " — " &amp; bestScore              ' строковое
+End Sub</pre>
+<h4>Разбор выражения для Жумабаева Армана</h4>
+<div class="scroll"><table>
+<thead><tr><th>Шаг</th><th>Выражение</th><th class="n">Результат</th></tr></thead>
+<tr><td>1</td><td><code>cur * W_CUR</code> = 78 × 0,6</td><td class="n">46,8</td></tr>
+<tr><td>2</td><td><code>exam * W_EXAM</code> = 70 × 0,4</td><td class="n">28</td></tr>
+<tr><td>3</td><td>сумма, затем <code>Round(…, 1)</code></td><td class="n">74,8</td></tr>
+<tr><td>4</td><td><code>total &gt;= 90</code> → False, <code>&gt;= 75</code> → False, <code>&gt;= 50</code> → True</td><td class="n">3</td></tr>
+<tr><td>5</td><td><code>passed - (True)</code> = passed − (−1)</td><td class="n">+1</td></tr>
+</table></div>
+<p>Если бы итог округлялся до целого (<code>Round(…, 0)</code>), 74,8 превратилось бы в 75 и оценка стала бы «4». Правило округления меняет результат, поэтому его нужно закреплять в требованиях заранее.</p>
+<h4>Результат</h4>
+<div class="scroll"><table>
+<thead><tr><th>ФИО</th><th class="n">D: Итог</th><th class="n">E: Оценка</th></tr></thead>
+<tr><td>Аскаров Ерлан</td><td class="n">90,4</td><td class="n g5">5</td></tr>
+<tr><td>Жумабаев Арман</td><td class="n">74,8</td><td class="n">3</td></tr>
+<tr><td>Ким Виктория</td><td class="n">71,0</td><td class="n">3</td></tr>
+<tr><td>Литвинов Павел</td><td class="n">43,0</td><td class="n g2">2</td></tr>
+<tr><td>Сейткали Мадина</td><td class="n">87,8</td><td class="n">4</td></tr>
+</table></div>
+<p>Сообщение макроса: «Сдали: 4 из 5. Лучший итог: Аскаров Ерлан — 90,4».</p>
+<h3>Порядок выполнения на ПК</h3>
+<ol><li>Заполнить лист «Журнал» столбцами A–C по образцу со станции «Старт».</li><li>Вставить модуль <code>modCalc</code> и процедуру <code>CalcTotals</code>.</li><li>Поставить точку останова (<code>F9</code>) на строке с <code>total =</code> и пройти несколько шагов клавишей <code>F8</code>, наводя курсор на переменные.</li><li>Сравнить результат с таблицей выше.</li></ol>
+<h3>Вывод</h3>
+<p>Присваивание переносит результат выражения в переменную или ячейку, а правильность результата зависит от типов и приоритета операций. В VBA важно помнить, что знак <code>=</code> может означать сравнение, что True равно −1 и что сокращённых операторов вроде <code>+=</code> нет.</p>
+<h3>Контрольные вопросы</h3>
+<ol class="q"><li>Что окажется в <code>a</code> после <code>a = b = 0</code>, если <code>b = 5</code>?</li><li>Почему <code>200 * 200</code> вызывает переполнение?</li><li>Как работает выражение <code>passed - (total &gt;= 50)</code>?</li><li>Как изменится оценка Жумабаева при округлении до целого?</li></ol>
+</section>
+
+<!-- ============ СТАНЦИЯ 6 ============ -->
+<section class="tab" id="t6" data-short="Хранение данных" data-c="var(--brown)" hidden>
+<div class="sthead"><span class="badge" style="--c:var(--brown)">6</span>Станция 6 из 9</div>
+<h2>Организация хранения и обработки данных средствами VBA</h2>
+<div class="pills"><span class="pill" style="--c:var(--brown)">Работа на ПК</span></div>
+<div class="goal"><b>Цель работы:</b> посчитать распределение оценок группы и список должников, используя массив из диапазона, статический массив с индексами-оценками и коллекцию.</div>
+<h3>Теория</h3>
+<div class="split">
+<div>
+<h4>Массив</h4>
+<p>Набор однотипных значений под одним именем с доступом по индексу. Границы индексов задаются при объявлении: <code>Dim counts(2 To 5) As Long</code> — четыре элемента с номерами от 2 до 5, по одному на каждую оценку. Такой массив сам становится таблицей частот.</p>
+<h4>Массив из диапазона</h4>
+<p>Присваивание <code>data = Range("A2:E6").Value</code> копирует диапазон в двумерный массив Variant одной операцией. Обратное присваивание <code>Range("K2:L5").Value = out</code> записывает массив на лист тоже за одну операцию — это намного быстрее, чем по ячейке.</p>
+<h4>Коллекция</h4>
+<p><code>Collection</code> хранит элементы любого типа, сама растёт при <code>Add</code>, умеет <code>Count</code>, <code>Item</code>, <code>Remove</code> и перебор <code>For Each</code>. Удобна, когда заранее неизвестно, сколько будет элементов.</p>
+</div>
+<div class="panel">
+<h4>Где хранить данные между запусками</h4>
+<div class="scroll"><table>
+<thead><tr><th>Способ</th><th>Пример</th></tr></thead>
+<tr><td>Ячейки листа</td><td>журнал, настройки на листе</td></tr>
+<tr><td>Имя книги</td><td><code>ThisWorkbook.Names.Add "Проходной", 50</code></td></tr>
+<tr><td>Свойство документа</td><td><code>CustomDocumentProperties</code></td></tr>
+<tr><td>Внешний файл</td><td>выгрузка в .txt или .csv</td></tr>
+</table></div>
+<p style="font-size:14px;margin:10px 0 0">Переменные, массивы и коллекции живут только пока работает макрос или открыт проект.</p>
+</div>
+</div>
+<h3>Практика: статистика оценок</h3>
+<pre class="vba" data-f="modStats">Option Explicit
+
+Sub GradeStats()
+    Dim ws As Worksheet, data As Variant, i As Long
+    Dim counts(2 To 5) As Long                 ' индекс массива = оценка
+    Dim fails As New Collection, item As Variant
+    Dim out(1 To 4, 1 To 2) As Variant
+
+    Set ws = Worksheets("Журнал")
+    data = ws.Range("A2:E" &amp; ws.Cells(ws.Rows.Count, "A").End(xlUp).Row).Value
+
+    For i = 1 To UBound(data, 1)
+        counts(data(i, 5)) = counts(data(i, 5)) + 1   ' столбец E — оценка
+        If data(i, 5) = 2 Then fails.Add data(i, 1)   ' ФИО должника
+    Next i
+
+    For i = 5 To 2 Step -1                     ' от «5» к «2»
+        out(6 - i, 1) = "Оценка " &amp; i
+        out(6 - i, 2) = counts(i)
+    Next i
+
+    ws.Range("K1:L1").Value = Array("Оценка", "Человек")
+    ws.Range("K2:L5").Value = out              ' массив на лист одной командой
+    ws.Range("N1").Value = "Должники (" &amp; fails.Count &amp; ")"
+    i = 2
+    For Each item In fails
+        ws.Cells(i, "N").Value = item
+        i = i + 1
+    Next item
+End Sub</pre>
+<h4>Результат</h4>
+<div class="split">
+<div class="scroll"><table>
+<thead><tr><th>K: Оценка</th><th class="n">L: Человек</th><th>Доля</th></tr></thead>
+<tr><td>Оценка 5</td><td class="n">1</td><td><div style="height:14px;width:20%;background:var(--green);border-radius:7px"></div></td></tr>
+<tr><td>Оценка 4</td><td class="n">1</td><td><div style="height:14px;width:20%;background:var(--blue);border-radius:7px"></div></td></tr>
+<tr><td>Оценка 3</td><td class="n">2</td><td><div style="height:14px;width:40%;background:var(--amber);border-radius:7px"></div></td></tr>
+<tr><td>Оценка 2</td><td class="n">1</td><td><div style="height:14px;width:20%;background:var(--red);border-radius:7px"></div></td></tr>
+</table></div>
+<div class="panel"><h4>N: Должники (1)</h4><p style="margin:0">Литвинов Павел</p></div>
+</div>
+<h3>Порядок выполнения на ПК</h3>
+<ol><li>Выполнить <code>CalcTotals</code> со станции 5, чтобы в столбце E появились оценки.</li><li>Вставить модуль <code>modStats</code>, запустить <code>GradeStats</code>.</li><li>Открыть окно Locals и посмотреть содержимое <code>data</code>, <code>counts</code> и <code>fails</code> на точке останова перед выводом.</li><li>Поменять балл Литвинова на 60 за экзамен, пересчитать — должников станет 0.</li></ol>
+<h3>Вывод</h3>
+<p>Для обработки удобно один раз прочитать данные листа в массив, посчитать всё в памяти и записать результат массивом обратно. Статический массив с осмысленными индексами работает как таблица частот, а коллекция подходит для списков заранее неизвестной длины.</p>
+<h3>Контрольные вопросы</h3>
+<ol class="q"><li>Что означает объявление <code>Dim counts(2 To 5) As Long</code>?</li><li>Почему запись массива на лист одной командой быстрее записи по ячейкам?</li><li>Какие методы есть у <code>Collection</code>?</li><li>Где можно сохранить значение, чтобы оно не пропало после закрытия книги?</li></ol>
+</section>
+
+<!-- ============ СТАНЦИЯ 7 ============ -->
+<section class="tab" id="t7" data-short="Сортировка и отчёты" data-c="var(--brown)" hidden>
+<div class="sthead"><span class="badge" style="--c:var(--brown)">7</span>Станция 7 из 9</div>
+<h2>Автоматизация сортировки, фильтрации и формирования отчётов</h2>
+<div class="pills"><span class="pill" style="--c:var(--brown)">Работа на ПК</span></div>
+<div class="goal"><b>Цель работы:</b> построить рейтинг группы, сформировать сводную ведомость с местами и цветной отметкой оценок и вынести должников на отдельный лист — одним макросом.</div>
+<h3>Этапы отчёта</h3>
+<div class="fold">
+<div><b>1. Сортировка</b>итог по убыванию, при равенстве — по ФИО</div>
+<div><b>2. Ведомость</b>копия журнала с колонкой «Место»</div>
+<div><b>3. Оформление</b>условное форматирование «5» и «2»</div>
+<div><b>4. Фильтр</b>итог &lt; 50 → лист «Должники»</div>
+</div>
+<pre class="vba" data-f="modReport">Option Explicit
+
+Sub BuildVedomost()
+    Dim src As Worksheet, rep As Worksheet, debt As Worksheet
+    Dim last As Long, r As Long
+
+    Set src = Worksheets("Журнал")
+    last = src.Cells(src.Rows.Count, "A").End(xlUp).Row
+
+    ' 1. Рейтинг
+    With src.Sort
+        .SortFields.Clear
+        .SortFields.Add Key:=src.Range("D2:D" &amp; last), Order:=xlDescending
+        .SortFields.Add Key:=src.Range("A2:A" &amp; last), Order:=xlAscending
+        .SetRange src.Range("A1:E" &amp; last)
+        .Header = xlYes
+        .Apply
+    End With
+
+    ' 2. Ведомость с местами
+    Set rep = GetOrCreate("Ведомость")
+    rep.Cells.Clear
+    rep.Range("A1").Value = "Сводная ведомость на " &amp; Format(Date, "dd.mm.yyyy")
+    src.Range("A1:E" &amp; last).Copy rep.Range("B3")
+    rep.Range("A3").Value = "Место"
+    For r = 4 To last + 2
+        rep.Cells(r, "A").Value = r - 3
+    Next r
+
+    ' 3. Условное форматирование оценок
+    With rep.Range("F4:F" &amp; last + 2)
+        .FormatConditions.Delete
+        .FormatConditions.Add(xlCellValue, xlEqual, "=5").Interior.Color = RGB(198, 239, 206)
+        .FormatConditions.Add(xlCellValue, xlEqual, "=2").Interior.Color = RGB(255, 199, 206)
+    End With
+    rep.Range("A3:F3").Font.Bold = True
+    rep.Columns("A:F").AutoFit
+
+    ' 4. Должники через автофильтр
+    Set debt = GetOrCreate("Должники")
+    debt.Cells.Clear
+    If src.AutoFilterMode Then src.AutoFilterMode = False
+    src.Range("A1:E" &amp; last).AutoFilter Field:=4, Criteria1:="&lt;50"
+    src.Range("A1:E" &amp; last).SpecialCells(xlCellTypeVisible).Copy debt.Range("A1")
+    src.AutoFilterMode = False
+    rep.Activate
+End Sub
+
+Function GetOrCreate(ByVal nm As String) As Worksheet
+    On Error Resume Next
+    Set GetOrCreate = Worksheets(nm)
+    On Error GoTo 0
+    If GetOrCreate Is Nothing Then
+        Set GetOrCreate = Worksheets.Add(After:=Worksheets(Worksheets.Count))
+        GetOrCreate.Name = nm
+    End If
+End Function</pre>
+<h4>Лист «Ведомость»</h4>
+<div class="scroll"><table>
+<thead><tr><th class="n">A: Место</th><th>B: ФИО</th><th class="n">Текущий</th><th class="n">Экзамен</th><th class="n">Итог</th><th class="n">F: Оценка</th></tr></thead>
+<tr><td class="n">1</td><td>Аскаров Ерлан</td><td class="n">92</td><td class="n">88</td><td class="n">90,4</td><td class="n g5">5</td></tr>
+<tr><td class="n">2</td><td>Сейткали Мадина</td><td class="n">85</td><td class="n">92</td><td class="n">87,8</td><td class="n">4</td></tr>
+<tr><td class="n">3</td><td>Жумабаев Арман</td><td class="n">78</td><td class="n">70</td><td class="n">74,8</td><td class="n">3</td></tr>
+<tr><td class="n">4</td><td>Ким Виктория</td><td class="n">65</td><td class="n">80</td><td class="n">71,0</td><td class="n">3</td></tr>
+<tr><td class="n">5</td><td>Литвинов Павел</td><td class="n">45</td><td class="n">40</td><td class="n">43,0</td><td class="n g2">2</td></tr>
+</table></div>
+<h4>Лист «Должники»</h4>
+<div class="scroll"><table>
+<thead><tr><th>ФИО</th><th class="n">Текущий</th><th class="n">Экзамен</th><th class="n">Итог</th><th class="n">Оценка</th></tr></thead>
+<tr><td>Литвинов Павел</td><td class="n">45</td><td class="n">40</td><td class="n">43,0</td><td class="n g2">2</td></tr>
+</table></div>
+<h3>Другие полезные отборы</h3>
+<div class="scroll"><table>
+<thead><tr><th>Нужно</th><th>Код</th></tr></thead>
+<tr><td>Три лучших итога</td><td><code>AutoFilter Field:=4, Criteria1:="3", Operator:=xlTop10Items</code></td></tr>
+<tr><td>Итог от 75 до 89</td><td><code>AutoFilter Field:=4, Criteria1:="&gt;=75", Operator:=xlAnd, Criteria2:="&lt;90"</code></td></tr>
+<tr><td>Фамилии на «К»</td><td><code>AutoFilter Field:=1, Criteria1:="К*"</code></td></tr>
+<tr><td>Сколько строк видно после фильтра</td><td><code>Range("A2:A" &amp; last).SpecialCells(xlCellTypeVisible).Count</code></td></tr>
+</table></div>
+<h3>Порядок выполнения на ПК</h3>
+<ol><li>Убедиться, что в журнале посчитаны итоги и оценки (станция 5).</li><li>Вставить модуль <code>modReport</code>, запустить <code>BuildVedomost</code>.</li><li>Проверить три листа: «Журнал» отсортирован, «Ведомость» с местами и цветом, «Должники» с одной строкой.</li><li>Запустить второй раз — листы не дублируются, данные обновляются.</li></ol>
+<h3>Вывод</h3>
+<p>Объект <code>Sort</code>, автофильтр и копирование видимых ячеек вместе с условным форматированием позволяют получить готовую к печати ведомость без ручных действий. Вспомогательная функция <code>GetOrCreate</code> делает макрос безопасным для повторного запуска.</p>
+<h3>Контрольные вопросы</h3>
+<ol class="q"><li>Как задать сортировку по двум ключам с разным порядком?</li><li>Что делает <code>FormatConditions.Add</code>?</li><li>Почему после фильтра копируют только <code>xlCellTypeVisible</code>?</li><li>Зачем нужна функция <code>GetOrCreate</code>?</li></ol>
+</section>
+
+<!-- ============ СТАНЦИЯ 8 ============ -->
+<section class="tab" id="t8" data-short="Время жизни" data-c="var(--brown)" hidden>
+<div class="sthead"><span class="badge" style="--c:var(--brown)">8</span>Станция 8 из 9</div>
+<h2>Время жизни и область действия переменных в VBA</h2>
+<div class="pills"><span class="pill" style="--c:var(--brown)">Работа на ПК</span></div>
+<div class="goal"><b>Цель работы:</b> проверить на практике, откуда видна переменная и сколько она хранит значение, и научиться выбирать нужный уровень объявления.</div>
+<h3>Уровни видимости</h3>
+<div class="split">
+<div class="nest"><b>Проект</b><span><code>Public</code> в стандартном модуле — видна везде</span>
+<div class="nest"><b>Модуль</b><span><code>Private</code> / <code>Dim</code> до первой процедуры — видна всем процедурам модуля</span>
+<div class="nest"><b>Процедура</b><span><code>Dim</code> / <code>Static</code> внутри Sub или Function — видна только внутри</span></div>
+</div>
+</div>
+<div>
+<p>Каждый внутренний уровень видит переменные внешних, но не наоборот: процедура может читать <code>Public</code>-переменную, а модуль не может прочитать локальную переменную процедуры.</p>
+<p><b>Время жизни</b> локальной переменной — один вызов процедуры. <code>Static</code>-переменная, переменные модуля и проекта живут до сброса проекта: закрытия книги, кнопки Reset, правки кода модуля или выбора End при ошибке.</p>
+<p>Наблюдать за значениями удобно в окнах Locals (локальные переменные текущей процедуры) и Watch (любые выражения).</p>
+</div>
+</div>
+<h3>Как выбрать объявление</h3>
+<div class="scroll"><table>
+<thead><tr><th>Ситуация</th><th>Объявление</th></tr></thead>
+<tr><td>нужна только внутри одной процедуры</td><td><code>Dim</code> в процедуре</td></tr>
+<tr><td>нужно помнить между вызовами одной процедуры</td><td><code>Static</code> в процедуре</td></tr>
+<tr><td>нужна нескольким процедурам одного модуля</td><td><code>Private</code> в разделе объявлений</td></tr>
+<tr><td>нужна всем модулям проекта</td><td><code>Public</code> в стандартном модуле</td></tr>
+<tr><td>значение не меняется</td><td><code>Const</code> (можно <code>Public Const</code>)</td></tr>
+</table></div>
+<h3>Практика: проверка журнала с протоколами</h3>
+<pre class="vba" data-f="modConfig">Option Explicit
+Public Const PASS_SCORE As Double = 50     ' константа проекта
+Public gTeacher As String                  ' переменная проекта</pre>
+<pre class="vba" data-f="modCheck">Option Explicit
+Private mChecked As Long                   ' сколько студентов проверено за сеанс
+
+Function NextProtocol() As String
+    Static num As Integer                  ' номер протокола растёт между вызовами
+    num = num + 1
+    NextProtocol = "Протокол № " &amp; Format(num, "000")
+End Function
+
+Sub CheckStudent(ByVal r As Long)
+    Dim total As Double                    ' своя для каждого вызова
+    total = Worksheets("Журнал").Cells(r, "D").Value
+    mChecked = mChecked + 1
+    Debug.Print NextProtocol(), Worksheets("Журнал").Cells(r, "A").Value, _
+                IIf(total &gt;= PASS_SCORE, "сдал", "не сдал"), "проверено: " &amp; mChecked
+End Sub
+
+Sub CheckAll()
+    Dim r As Long                          ' не связана с переменными других процедур
+    For r = 2 To 6
+        CheckStudent r
+    Next r
+End Sub</pre>
+<h4>Окно Immediate: два запуска CheckAll подряд, журнал в исходном порядке</h4>
+<div class="scroll"><table>
+<thead><tr><th>Запуск</th><th>Протокол</th><th>Студент</th><th>Статус</th><th class="n">Проверено</th></tr></thead>
+<tr><td>1</td><td>№ 001</td><td>Аскаров Ерлан</td><td>сдал</td><td class="n">1</td></tr>
+<tr><td>1</td><td>№ 002</td><td>Жумабаев Арман</td><td>сдал</td><td class="n">2</td></tr>
+<tr><td>1</td><td>№ 003</td><td>Ким Виктория</td><td>сдал</td><td class="n">3</td></tr>
+<tr><td>1</td><td>№ 004</td><td>Литвинов Павел</td><td>не сдал</td><td class="n">4</td></tr>
+<tr><td>1</td><td>№ 005</td><td>Сейткали Мадина</td><td>сдал</td><td class="n">5</td></tr>
+<tr><td>2</td><td>№ 006 … № 010</td><td>те же пять студентов</td><td>—</td><td class="n">6 … 10</td></tr>
+<tr><td>после Reset</td><td>№ 001</td><td>Аскаров Ерлан</td><td>сдал</td><td class="n">1</td></tr>
+</table></div>
+<p>Локальные <code>r</code> и <code>total</code> каждый раз начинаются с нуля, а <code>num</code> (Static) и <code>mChecked</code> (модуль) продолжают счёт — до сброса проекта.</p>
+<h3>Порядок выполнения на ПК</h3>
+<ol><li>Создать модули <code>modConfig</code> и <code>modCheck</code>, вставить код.</li><li>Открыть Immediate (<code>Ctrl + G</code>), дважды запустить <code>CheckAll</code>.</li><li>Нажать Reset и запустить снова — нумерация начнётся с 001.</li><li>В другом модуле попробовать вывести <code>mChecked</code> и выполнить Debug → Compile: получить ошибку «Variable not defined».</li></ol>
+<h3>Вывод</h3>
+<p>Область действия определяется местом объявления, время жизни — местом и словом <code>Static</code>. Выбирая самый узкий подходящий уровень, мы защищаем данные от случайных изменений, а значения, которые должны пережить закрытие книги, сохраняем на лист.</p>
+<h3>Контрольные вопросы</h3>
+<ol class="q"><li>Какие уровни области действия есть в VBA?</li><li>Почему номер протокола не сбрасывается между запусками <code>CheckAll</code>?</li><li>Когда обнуляются переменные уровня модуля?</li><li>Чем окно Locals отличается от окна Watch?</li></ol>
+</section>
+
+<!-- ============ СТАНЦИЯ 9 ============ -->
+<section class="tab" id="t9" data-short="Цель отчёта" data-c="var(--brown)" hidden>
+<div class="sthead"><span class="badge" style="--c:var(--brown)">9</span>Станция 9 из 9 · конечная</div>
+<h2>Постановка цели для автоматизации отчёта</h2>
+<div class="pills"><span class="pill" style="--c:var(--brown)">Работа на ПК</span></div>
+<div class="goal"><b>Цель работы:</b> поставить цель автоматизации семестрового отчёта об успеваемости группы, описать правила расчёта как проверяемые требования и написать тесты, которые подтверждают, что цель достигнута.</div>
+<h3>1. Было и стало</h3>
+<div class="scroll"><table>
+<thead><tr><th>Показатель</th><th>Сейчас (вручную)</th><th>Цель (макрос)</th></tr></thead>
+<tr><td>Время подготовки отчёта</td><td>около часа</td><td>меньше минуты</td></tr>
+<tr><td>Расчёт итога и оценки</td><td>калькулятор, возможны ошибки</td><td>по единому правилу для всех</td></tr>
+<tr><td>Неявка на экзамен</td><td>отмечается по-разному</td><td>всегда «н/я»</td></tr>
+<tr><td>Показатели группы</td><td>считаются отдельно</td><td>качество знаний и успеваемость в отчёте</td></tr>
+</table></div>
+<h3>2. Формулировка цели</h3>
+<div class="panel" style="font-size:18px">Разработать макрос, который за одно нажатие рассчитывает итог и оценку каждого студента по правилам п. 3 и выводит качество знаний и успеваемость группы. Цель достигнута, когда все контрольные примеры п. 4 проходят, а результат для группы совпадает с ручным расчётом.</div>
+<h3>3. Требования — правила расчёта</h3>
+<div class="scroll"><table>
+<thead><tr><th>Код</th><th>Правило</th></tr></thead>
+<tr><td>П-1</td><td>Итог = 0,6 × текущий + 0,4 × экзамен, округление до десятых</td></tr>
+<tr><td>П-2</td><td>Оценка: 90–100 → 5; 75–89,9 → 4; 50–74,9 → 3; ниже 50 → 2</td></tr>
+<tr><td>П-3</td><td>Пустой экзамен → «н/я», в показателях считается как не сдавший</td></tr>
+<tr><td>П-4</td><td>Балл вне диапазона 0–100 → ошибка #ЗНАЧ! в ячейке, расчёт остальных продолжается</td></tr>
+<tr><td>П-5</td><td>Качество знаний = доля «4» и «5»; успеваемость = доля «3», «4» и «5»</td></tr>
+</table></div>
+<h3>4. Контрольные примеры</h3>
+<div class="scroll"><table>
+<thead><tr><th class="n">Текущий</th><th class="n">Экзамен</th><th>Ожидаем</th><th>Почему</th></tr></thead>
+<tr><td class="n">92</td><td class="n">88</td><td>5</td><td>итог 90,4</td></tr>
+<tr><td class="n">78</td><td class="n">70</td><td>3</td><td>итог 74,8 — граница, округление до десятых (П-1)</td></tr>
+<tr><td class="n">85</td><td class="n">92</td><td>4</td><td>итог 87,8</td></tr>
+<tr><td class="n">45</td><td class="n">40</td><td>2</td><td>итог 43,0</td></tr>
+<tr><td class="n">70</td><td class="n">пусто</td><td>н/я</td><td>П-3</td></tr>
+<tr><td class="n">105</td><td class="n">80</td><td>ошибка</td><td>П-4</td></tr>
+</table></div>
+<h3>5. Код по требованиям и тест</h3>
+<pre class="vba" data-f="modSemester">Option Explicit
+
+Function GradeOf(ByVal cur As Variant, ByVal exam As Variant) As Variant
+    Dim total As Double
+    If IsEmpty(exam) Then                              ' П-3
+        GradeOf = "н/я"
+        Exit Function
+    End If
+    If cur &lt; 0 Or cur &gt; 100 Or exam &lt; 0 Or exam &gt; 100 Then
+        GradeOf = CVErr(xlErrValue)                    ' П-4
+        Exit Function
+    End If
+    total = Round(cur * 0.6 + exam * 0.4, 1)           ' П-1
+    Select Case total                                  ' П-2
+        Case Is &gt;= 90: GradeOf = 5
+        Case Is &gt;= 75: GradeOf = 4
+        Case Is &gt;= 50: GradeOf = 3
+        Case Else: GradeOf = 2
+    End Select
+End Function
+
+Sub TestGradeOf()
+    Dim cases As Variant, i As Long, got As Variant, ok As Boolean
+    cases = Array(Array(92, 88, 5), Array(78, 70, 3), Array(85, 92, 4), _
+                  Array(45, 40, 2), Array(70, Empty, "н/я"), Array(105, 80, CVErr(xlErrValue)))
+    For i = LBound(cases) To UBound(cases)
+        got = GradeOf(cases(i)(0), cases(i)(1))
+        ok = (CStr(got) = CStr(cases(i)(2)))
+        Debug.Print IIf(ok, "OK  ", "FAIL"), cases(i)(0), cases(i)(1), "получили: " &amp; CStr(got)
+    Next i
+End Sub
+
+Sub SemesterReport()
+    Dim ws As Worksheet, r As Long, g As Variant
+    Dim n As Long, good As Long, passed As Long
+    Set ws = Worksheets("Журнал")
+    r = 2
+    Do While ws.Cells(r, "A").Value &lt;&gt; ""
+        g = GradeOf(ws.Cells(r, "B").Value, ws.Cells(r, "C").Value)
+        ws.Cells(r, "E").Value = g
+        n = n + 1
+        If IsNumeric(g) Then                           ' «н/я» и ошибка не считаются сдавшими
+            If g &gt;= 4 Then good = good + 1
+            If g &gt;= 3 Then passed = passed + 1
+        End If
+        r = r + 1
+    Loop
+    If n = 0 Then Exit Sub
+    ws.Range("K8").Value = "Качество знаний"           ' П-5
+    ws.Range("L8").Value = good / n
+    ws.Range("K9").Value = "Успеваемость"
+    ws.Range("L9").Value = passed / n
+    ws.Range("L8:L9").NumberFormat = "0%"
+End Sub</pre>
+<h4>Результат теста (окно Immediate)</h4>
+<div class="scroll"><table>
+<thead><tr><th>Итог</th><th class="n">Текущий</th><th class="n">Экзамен</th><th>Получили</th></tr></thead>
+<tr><td>OK</td><td class="n">92</td><td class="n">88</td><td>5</td></tr>
+<tr><td>OK</td><td class="n">78</td><td class="n">70</td><td>3</td></tr>
+<tr><td>OK</td><td class="n">85</td><td class="n">92</td><td>4</td></tr>
+<tr><td>OK</td><td class="n">45</td><td class="n">40</td><td>2</td></tr>
+<tr><td>OK</td><td class="n">70</td><td class="n"></td><td>н/я</td></tr>
+<tr><td>OK</td><td class="n">105</td><td class="n">80</td><td>Error 2015</td></tr>
+</table></div>
+<h4>Показатели группы после SemesterReport</h4>
+<div class="scroll"><table>
+<thead><tr><th>Показатель</th><th>Расчёт</th><th class="n">Значение</th></tr></thead>
+<tr><td>Качество знаний</td><td>«5» и «4»: 2 из 5</td><td class="n">40%</td></tr>
+<tr><td>Успеваемость</td><td>«5», «4», «3»: 4 из 5</td><td class="n">80%</td></tr>
+</table></div>
+<h3>Вывод</h3>
+<p>Цель автоматизации стала проверяемой, когда правила расчёта записаны как пронумерованные требования, а для спорных случаев — границы 74,8, неявки, ошибочного балла — подготовлены контрольные примеры. Тестовая процедура показывает, достигнута ли цель, за одну секунду и после любой правки кода.</p>
+<h3>Контрольные вопросы</h3>
+<ol class="q"><li>Что такое контрольный пример и зачем он нужен при постановке цели?</li><li>Почему правило округления вынесено в отдельное требование?</li><li>Как считаются качество знаний и успеваемость?</li><li>Что вернёт <code>GradeOf(70, Empty)</code> и почему?</li></ol>
+</section>
+
+<div class="nav2" id="nav2"></div>
+</div></main>
+<footer class="band"><div class="wrap">Әділет Нурдаулет Әділетұлы · 2 ПВТ 25-2 · ГККП «Жамбылский политехнический высший колледж» · 2026–2027</div></footer>
+
+<script>
+{
+const tabs=[...document.querySelectorAll('section.tab')];
+const route=document.getElementById('route');
+const map=document.getElementById('map');
+const nav2=document.getElementById('nav2');
+route.innerHTML=tabs.map((t,i)=>`<li class="st${t.dataset.c2?' x':''}" style="--c:${t.dataset.c};--c2:${t.dataset.c2||t.dataset.c}"><a href="#${t.id}"><span class="lb"><b>${i}</b>${t.dataset.short}</span><span class="dot"></span></a></li>`).join('');
+const sts=[...route.children];
+let cur=0;
+const show=(id,top)=>{
+  let i=tabs.findIndex(t=>t.id===id);if(i<0)i=0;cur=i;
+  tabs.forEach((t,k)=>t.hidden=k!==i);
+  sts.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('done',k<i);const a=s.firstElementChild;if(k===i)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current')});
+  const s=sts[i];if(map.scrollWidth>map.clientWidth)map.scrollLeft=s.offsetLeft-map.clientWidth/2+s.offsetWidth/2;
+  let h='';
+  if(i>0)h+=`<a class="prev" href="#${tabs[i-1].id}">← ${tabs[i-1].dataset.short}</a>`;
+  if(i<tabs.length-1){const n=tabs[i+1];h+=`<a class="next" href="#${n.id}"><span class="ring" style="--c:${n.dataset.c}"></span><span><small>Следующая станция</small><strong>${n.dataset.short}</strong></span></a>`}
+  else h+=`<a class="next" href="#home"><span class="ring" style="--c:var(--gold)"></span><span><small>Конечная. Маршрут пройден</small><strong>Вернуться на «Старт»</strong></span></a>`;
+  nav2.innerHTML=h;
+  if(top)window.scrollTo(0,0);
+};
+addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+
+const KW=/\b(Option|Explicit|Sub|End|Function|Property|Get|Let|Dim|As|Integer|Long|Double|Single|String|Boolean|Variant|Date|Object|Currency|Byte|Collection|If|Then|Else|ElseIf|For|Each|In|To|Step|Next|Do|Loop|While|Until|Wend|Exit|Select|Case|With|Set|Public|Private|Static|Const|Type|Call|ByVal|ByRef|New|Nothing|True|False|And|Or|Not|Mod|ReDim|Preserve|Me|GoTo|On|Error|Resume|Is|Empty)\b/g;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const hl=src=>src.split('\n').map(line=>{let q=false,i=0;for(;i<line.length;i++){const c=line[i];if(c==='"')q=!q;if(c==="'"&&!q)break}
+  const code=line.slice(0,i),com=line.slice(i);
+  return code.split(/("[^"]*")/).map((p,k)=>k%2?'<span class="s">'+esc(p)+'</span>':esc(p).replace(KW,'<span class="k">$1</span>')).join('')+(com?'<span class="c">'+esc(com)+'</span>':'')}).join('\n');
+document.querySelectorAll('pre.vba').forEach(p=>{
+  const raw=p.textContent;p.innerHTML=hl(raw);
+  const box=document.createElement('div');box.className='code';
+  const h=document.createElement('div');h.className='ch';
+  const l=document.createElement('span');l.textContent=p.dataset.f||'VBA';
+  const b=document.createElement('button');b.type='button';b.textContent='Копировать';
+  b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(raw);b.textContent='Скопировано'}catch(e){b.textContent='Не удалось'}setTimeout(()=>b.textContent='Копировать',1600)});
+  h.append(l,b);p.before(box);box.append(h,p);
+});
+const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.deck').forEach(d=>{
+  const tr=d.querySelector('.track'),n=tr.children.length,c=d.querySelector('.cnt');
+  const idx=()=>Math.round(tr.scrollLeft/(tr.clientWidth||1));
+  const upd=()=>{c.textContent=(idx()+1)+' / '+n};
+  const to=i=>{i=Math.max(0,Math.min(n-1,i));tr.scrollTo({left:i*tr.clientWidth,behavior:smooth?'smooth':'auto'})};
+  d.querySelector('.pv').addEventListener('click',()=>to(idx()-1));
+  d.querySelector('.nx').addEventListener('click',()=>to(idx()+1));
+  tr.addEventListener('scroll',upd,{passive:true});
+  d.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){to(idx()-1);e.preventDefault()}if(e.key==='ArrowRight'){to(idx()+1);e.preventDefault()}});
+});
+show(location.hash.slice(1),false);
+}
+</script>
+</body>
+</html>
